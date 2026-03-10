@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Freddie Freeloader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #2C0606; --bg2: #3a0a0a; --accent: #7ecac8; --gold: #c8a96e;
+      --text: #d4b8b8; --section: #e8ddd0; --muted: rgba(212,184,184,0.5); --border: rgba(255,255,255,0.08);
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: 'DM Mono', monospace; min-height: 100vh; }
+
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 1.1rem 2.5rem; border-bottom: 1px solid var(--border); }
+    .logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--accent); letter-spacing: 0.04em; text-decoration: none; }
+    .logo .cyrillic { color: var(--gold); }
+    .logo .dot { color: var(--section); }
+    .topbar-right { display: flex; align-items: center; gap: 0.5rem; }
+    .profile-icon { width: 32px; height: 32px; border-radius: 50%; background: #555; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .profile-icon svg { width: 18px; fill: #ccc; }
+    .topbar-chevron { cursor: pointer; color: var(--text); opacity: 0.6; }
+    .topbar-chevron svg { width: 16px; fill: none; stroke: currentColor; stroke-width: 2; display: block; }
+
+    .page-wrap { max-width: 1200px; margin: 0 auto; padding: 0 2.5rem 5rem; }
+    .artist-name { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 700; color: var(--accent); padding: 2rem 0; }
+    .two-col { display: grid; grid-template-columns: 220px 1fr; gap: 0; align-items: start; }
+
+    .sidenav { list-style: none; }
+    .sidenav li a { display: block; padding: 0.42rem 0; font-size: 0.92rem; color: var(--text); text-decoration: none; opacity: 0.85; transition: color 0.15s, opacity 0.15s; }
+    .sidenav li a:hover, .sidenav li a.active { color: #fff; opacity: 1; }
+
+    .content { display: flex; flex-direction: column; }
+    .section-label { font-size: 0.95rem; font-weight: 500; color: var(--section); letter-spacing: 0.02em; margin-bottom: 1.2rem; }
+    .section-block { margin-bottom: 3.5rem; }
+
+    /* ALBUMS — 220px cards */
+    .albums-grid { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+    .album-card { display: block; text-decoration: none; color: inherit; width: 220px; transition: transform 0.2s; }
+    .album-card:hover { transform: translateY(-3px); }
+    .album-cover-wrap { width: 220px; height: 220px; overflow: hidden; position: relative; }
+    .album-cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(0.9); transition: filter 0.3s, transform 0.35s; }
+    .album-card:hover .album-cover-wrap img { filter: brightness(1.06); transform: scale(1.03); }
+    .album-cover-placeholder { width: 100%; height: 100%; background: var(--bg2); display: flex; align-items: center; justify-content: center; }
+    .album-cover-placeholder svg { opacity: 0.15; width: 60px; }
+    .album-card-meta { margin-top: 0.55rem; }
+    .album-card-title { font-size: 0.88rem; font-weight: 500; color: var(--section); }
+    .album-card-details { font-size: 0.72rem; color: var(--muted); margin-top: 0.2rem; }
+
+    /* SINGLES — 150px cards */
+    .singles-grid { display: flex; flex-wrap: wrap; gap: 1.2rem; }
+    .single-card { display: block; text-decoration: none; color: inherit; width: 150px; transition: transform 0.2s; }
+    .single-card:hover { transform: translateY(-3px); }
+    .single-cover-wrap { width: 150px; height: 150px; overflow: hidden; position: relative; }
+    .single-cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(0.88); transition: filter 0.3s, transform 0.35s; }
+    .single-card:hover .single-cover-wrap img { filter: brightness(1.05); transform: scale(1.04); }
+    .single-cover-placeholder { width: 100%; height: 100%; background: var(--bg2); display: flex; align-items: center; justify-content: center; }
+    .single-cover-placeholder svg { opacity: 0.12; width: 36px; }
+    .single-badge { position: absolute; top: 7px; left: 7px; background: rgba(126,202,200,0.15); border: 1px solid rgba(126,202,200,0.4); color: var(--accent); font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase; padding: 2px 6px; backdrop-filter: blur(4px); }
+    .single-card-meta { margin-top: 0.45rem; }
+    .single-card-title { font-size: 0.78rem; font-weight: 500; color: var(--section); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .single-card-details { font-size: 0.65rem; color: var(--muted); margin-top: 0.15rem; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="index.html" class="logo">F<span class="cyrillic">Ф</span><span class="dot">.</span></a>
+  <div class="topbar-right">
+    <div class="profile-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+    </div>
+    <div class="topbar-chevron"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+  </div>
+</div>
+
+<div class="page-wrap">
+  <h1 class="artist-name">Freddie Freeloader</h1>
+
+  <div class="two-col">
+    <ul class="sidenav">
+      <li><a href="index.html" class="active">Your Home</a></li>
+      <li><a href="#">Its Poetry</a></li>
+      <li><a href="#">Its Visuals</a></li>
+      <li><a href="#">Contact's Book</a></li>
+      <li><a href="#">Its Photography</a></li>
+      <li><a href="album.html">A Divine Comedy</a></li>
+      <li><a href="#">About</a></li>
+      <li><a href="#">Events</a></li>
+      <li><a href="#">Portfolio</a></li>
+      <li><a href="#">Blog</a></li>
+      <li><a href="#">Notifications</a></li>
+    </ul>
+
+    <div class="content">
+
+      <!-- ALBUMS -->
+      <div class="section-block">
+        <div class="section-label">Albums</div>
+        <div class="albums-grid">
+          <a href="album.html" class="album-card">
+            <div class="album-cover-wrap">
+              <img src="A_Divine_Comedy.png" alt="A Divine Comedy">
+            </div>
+            <div class="album-card-meta">
+              <div class="album-card-title">A Divine Comedy</div>
+              <div class="album-card-details">2024 · 10 tracks · 42:17</div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- SINGLES -->
+      <div class="section-block">
+        <div class="section-label">Singles</div>
+        <div class="singles-grid">
+
+          <a href="single.html?id=1" class="single-card">
+            <div class="single-cover-wrap">
+              <img src="A_Divine_Comedy.png" alt="Single Title One">
+              <span class="single-badge">Single</span>
+            </div>
+            <div class="single-card-meta">
+              <div class="single-card-title">Single Title One</div>
+              <div class="single-card-details">2024 · 3:42</div>
+            </div>
+          </a>
+
+          <a href="single.html?id=2" class="single-card">
+            <div class="single-cover-wrap">
+              <img src="A_Divine_Comedy.png" alt="Single Title Two">
+              <span class="single-badge">Single</span>
+            </div>
+            <div class="single-card-meta">
+              <div class="single-card-title">Single Title Two</div>
+              <div class="single-card-details">2023 · 4:10</div>
+            </div>
+          </a>
+
+          <a href="single.html?id=3" class="single-card">
+            <div class="single-cover-wrap">
+              <img src="A_Divine_Comedy.png" alt="Single Title Three">
+              <span class="single-badge">Single</span>
+            </div>
+            <div class="single-card-meta">
+              <div class="single-card-title">Single Title Three</div>
+              <div class="single-card-details">2023 · 2:58</div>
+            </div>
+          </a>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
